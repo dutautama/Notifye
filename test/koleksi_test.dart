@@ -24,7 +24,10 @@ void main() {
     });
     test('Netflix, Spotify podcast, tanda baca di akhir link', () {
       expect(parseSharedText('Tonton ini https://www.netflix.com/title/81234567.')!.type, 'film');
-      expect(parseSharedText('Tonton ini https://www.netflix.com/title/81234567.')!.url, 'https://www.netflix.com/title/81234567');
+      expect(
+        parseSharedText('Tonton ini https://www.netflix.com/title/81234567.')!.url,
+        'https://www.netflix.com/title/81234567',
+      );
       final p = parseSharedText('Episode bagus: https://open.spotify.com/episode/xyz')!;
       expect((p.type, p.platform), ('podcast', 'Spotify'));
       expect(p.title, 'Episode bagus');
@@ -40,7 +43,10 @@ void main() {
     final now = DateTime(2026, 11, 22, 15);
     test('tanggal otomatis', () {
       expect(applyStatusDates('sedang', null, null, now), (DateTime(2026, 11, 22), null));
-      expect(applyStatusDates('selesai', DateTime(2026, 11, 1), null, now), (DateTime(2026, 11, 1), DateTime(2026, 11, 22)));
+      expect(applyStatusDates('selesai', DateTime(2026, 11, 1), null, now), (
+        DateTime(2026, 11, 1),
+        DateTime(2026, 11, 22),
+      ));
       expect(applyStatusDates('ingin', DateTime(2026, 11, 1), DateTime(2026, 11, 2), now), (null, null));
       expect(applyStatusDates('ditunda', DateTime(2026, 11, 1), null, now), (DateTime(2026, 11, 1), null));
     });
@@ -61,8 +67,9 @@ void main() {
     tearDown(() => db.close());
 
     test('progress: ingin → sedang → selesai otomatis', () async {
-      final id = await repo.save(WatchlistItemsCompanion.insert(
-          title: 'Serial X', type: const Value('serial'), progressTotal: const Value(3)));
+      final id = await repo.save(
+        WatchlistItemsCompanion.insert(title: 'Serial X', type: const Value('serial'), progressTotal: const Value(3)),
+      );
       await repo.addProgress(id, 1);
       var i = (await repo.getItem(id))!;
       expect((i.status, i.progress), ('sedang', 1));
@@ -95,8 +102,10 @@ void main() {
     });
 
     test('rating di luar 1–5 ditolak database', () async {
-      expect(() => repo.save(WatchlistItemsCompanion.insert(title: 'X', rating: const Value(6))),
-          throwsA(isA<Exception>()));
+      expect(
+        () => repo.save(WatchlistItemsCompanion.insert(title: 'X', rating: const Value(6))),
+        throwsA(isA<Exception>()),
+      );
     });
 
     test('relasi item ↔ ide konten dua arah', () async {

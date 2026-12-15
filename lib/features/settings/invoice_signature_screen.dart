@@ -1,3 +1,5 @@
+import '../../core/routes.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,8 +91,7 @@ class _InvoiceSignatureScreenState extends ConsumerState<InvoiceSignatureScreen>
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-                labelText: 'Nama penanda tangan', hintText: 'Kosongkan = nama usaha'),
+            decoration: const InputDecoration(labelText: 'Nama penanda tangan', hintText: 'Kosongkan = nama usaha'),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -116,7 +117,7 @@ class _InvoiceSignatureScreenState extends ConsumerState<InvoiceSignatureScreen>
           const SizedBox(height: 12),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () => context.push('/verifikasi-invoice'),
+            onPressed: () => context.push(Routes.verifikasiInvoice),
             icon: const Icon(Icons.qr_code_scanner),
             label: const Text('Verifikasi invoice (pindai QR)'),
           ),

@@ -16,16 +16,19 @@ import 'package:usahakonten/services/backup/backup_service.dart';
 
 /// Satu "HP" virtual: database + folder penyimpanan sendiri.
 class Phone {
-  Phone(this.root)
-      : db = AppDatabase(NativeDatabase.memory()),
-        attachments = Directory('${root.path}/attachments');
+  Phone(this.root) : db = AppDatabase(NativeDatabase.memory()), attachments = Directory('${root.path}/attachments');
   final Directory root;
   final AppDatabase db;
   final Directory attachments;
   DateTime clock = DateTime(2026, 11, 22, 10, 30);
 
-  late final backup = BackupService(db, MetaRepository(db),
-      baseDir: () async => root, attachmentsDir: () async => attachments, now: () => clock);
+  late final backup = BackupService(
+    db,
+    MetaRepository(db),
+    baseDir: () async => root,
+    attachmentsDir: () async => attachments,
+    now: () => clock,
+  );
   late final produk = ProdukRepository(db);
   late final trx = TransaksiRepository(db, InvoiceRepository(db));
 }
@@ -48,42 +51,87 @@ void main() {
   });
 
   Future<void> seed(Phone p) async {
-    final kaos = await p.produk.save(ProductsCompanion.insert(
-        name: 'Kaos', kind: const Value('barang'), trackStock: const Value(true),
-        stock: const Value(10), imagePath: const Value('produk/kaos.jpg')));
+    final kaos = await p.produk.save(
+      ProductsCompanion.insert(
+        name: 'Kaos',
+        kind: const Value('barang'),
+        trackStock: const Value(true),
+        stock: const Value(10),
+        imagePath: const Value('produk/kaos.jpg'),
+      ),
+    );
     final c = await p.db.into(p.db.customers).insertReturning(CustomersCompanion.insert(name: 'Budi'));
-    final t = await p.trx.createTransaction(TrxInput(
-        type: 'sale', customerId: c.id, discount: 5000, initialPayment: 20000,
-        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 3, price: 50000)]));
-    final cancelled = await p.trx.createTransaction(TrxInput(
-        type: 'sale', items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 1, price: 50000)]));
+    final t = await p.trx.createTransaction(
+      TrxInput(
+        type: 'sale',
+        customerId: c.id,
+        discount: 5000,
+        initialPayment: 20000,
+        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 3, price: 50000)],
+      ),
+    );
+    final cancelled = await p.trx.createTransaction(
+      TrxInput(
+        type: 'sale',
+        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 1, price: 50000)],
+      ),
+    );
     await p.trx.softDelete(cancelled.id);
     await p.trx.addPayment(t.id, amount: 10000, method: 'transfer');
-    final idea = await p.db.into(p.db.contentIdeas).insertReturning(
-        ContentIdeasCompanion.insert(title: 'Tips', platforms: const Value('["instagram"]')));
-    await p.db.into(p.db.contentProductLinks)
+    final idea = await p.db
+        .into(p.db.contentIdeas)
+        .insertReturning(ContentIdeasCompanion.insert(title: 'Tips', platforms: const Value('["instagram"]')));
+    await p.db
+        .into(p.db.contentProductLinks)
         .insert(ContentProductLinksCompanion.insert(ideaId: idea.id, productId: kaos));
-    await p.db.into(p.db.contentAssets).insert(ContentAssetsCompanion.insert(
-        ideaId: idea.id, title: 'Foto', kind: const Value('gambar'),
-        filePath: const Value('konten/foto.png')));
+    await p.db
+        .into(p.db.contentAssets)
+        .insert(
+          ContentAssetsCompanion.insert(
+            ideaId: idea.id,
+            title: 'Foto',
+            kind: const Value('gambar'),
+            filePath: const Value('konten/foto.png'),
+          ),
+        );
     // Data skema v2: catatan + tag + lampiran + tautan, koleksi ↔ ide.
-    final note = await p.db.into(p.db.notes).insertReturning(NotesCompanion.insert(
-        title: const Value('Resep kopi'), body: const Value('- [ ] beli gula aren\n**penting**'),
-        isPinned: const Value(true)));
+    final note = await p.db
+        .into(p.db.notes)
+        .insertReturning(
+          NotesCompanion.insert(
+            title: const Value('Resep kopi'),
+            body: const Value('- [ ] beli gula aren\n**penting**'),
+            isPinned: const Value(true),
+          ),
+        );
     await p.db.into(p.db.noteTags).insert(NoteTagsCompanion.insert(noteId: note.id, tag: 'resep'));
-    await p.db.into(p.db.noteAttachments).insert(NoteAttachmentsCompanion.insert(
-        noteId: note.id, filePath: 'catatan/struk.pdf', fileName: 'struk.pdf'));
-    await p.db.into(p.db.noteLinks).insert(
-        NoteLinksCompanion.insert(noteId: note.id, entityType: 'product', entityId: kaos));
-    final item = await p.db.into(p.db.watchlistItems).insertReturning(WatchlistItemsCompanion.insert(
-        title: 'Atomic Habits', type: const Value('buku'), status: const Value('sedang'),
-        progress: const Value(120), progressTotal: const Value(320), rating: const Value(5)));
-    await p.db.into(p.db.watchlistItemIdeas).insert(WatchlistItemIdeasCompanion.insert(itemId: item.id, ideaId: idea.id));
-    await File('${p.attachments.path}/catatan/struk.pdf').create(recursive: true)
+    await p.db
+        .into(p.db.noteAttachments)
+        .insert(NoteAttachmentsCompanion.insert(noteId: note.id, filePath: 'catatan/struk.pdf', fileName: 'struk.pdf'));
+    await p.db
+        .into(p.db.noteLinks)
+        .insert(NoteLinksCompanion.insert(noteId: note.id, entityType: 'product', entityId: kaos));
+    final item = await p.db
+        .into(p.db.watchlistItems)
+        .insertReturning(
+          WatchlistItemsCompanion.insert(
+            title: 'Atomic Habits',
+            type: const Value('buku'),
+            status: const Value('sedang'),
+            progress: const Value(120),
+            progressTotal: const Value(320),
+            rating: const Value(5),
+          ),
+        );
+    await p.db
+        .into(p.db.watchlistItemIdeas)
+        .insert(WatchlistItemIdeasCompanion.insert(itemId: item.id, ideaId: idea.id));
+    await File('${p.attachments.path}/catatan/struk.pdf')
+        .create(recursive: true)
         .then((f) => f.writeAsBytes([37, 80, 68, 70]));
-    await File('${p.attachments.path}/produk/kaos.jpg').create(recursive: true)
-        .then((f) => f.writeAsBytes([1, 2, 3]));
-    await File('${p.attachments.path}/konten/foto.png').create(recursive: true)
+    await File('${p.attachments.path}/produk/kaos.jpg').create(recursive: true).then((f) => f.writeAsBytes([1, 2, 3]));
+    await File('${p.attachments.path}/konten/foto.png')
+        .create(recursive: true)
         .then((f) => f.writeAsBytes(List.generate(1000, (i) => i % 256)));
   }
 
@@ -102,7 +150,10 @@ void main() {
 
     final zip = ZipDecoder().decodeBytes(await file.readAsBytes());
     final names = zip.files.map((f) => f.name).toSet();
-    expect(names, containsAll(['data.json', 'meta.json', 'attachments/produk/kaos.jpg', 'attachments/konten/foto.png']));
+    expect(
+      names,
+      containsAll(['data.json', 'meta.json', 'attachments/produk/kaos.jpg', 'attachments/konten/foto.png']),
+    );
     final meta = jsonDecode(utf8.decode(zip.findFile('meta.json')!.content)) as Map;
     expect(meta['schema_version'], currentSchemaVersion);
     expect(meta.containsKey('app_version'), isTrue);
@@ -122,10 +173,17 @@ void main() {
     // Database hasil restore tetap berfungsi normal (trigger aktif lagi).
     final kaos = (await b.db.select(b.db.products).get()).single;
     expect(kaos.stock, 7);
-    await b.trx.createTransaction(TrxInput(type: 'sale', items: [TrxItemInput(productId: kaos.id, name: 'Kaos', qty: 2, price: 1)]));
+    await b.trx.createTransaction(
+      TrxInput(
+        type: 'sale',
+        items: [TrxItemInput(productId: kaos.id, name: 'Kaos', qty: 2, price: 1)],
+      ),
+    );
     expect((await b.produk.getById(kaos.id))!.stock, 5);
     final nums = (await b.db.select(b.db.transactions).get()).map((t) => t.number).toSet();
-    expect(nums, contains('INV-202611-0003'), reason: 'penomoran lanjut dari backup');
+    final now = DateTime.now();
+    final period = '${now.year}${now.month.toString().padLeft(2, '0')}';
+    expect(nums, contains('INV-$period-0003'), reason: 'penomoran lanjut dari backup (bulan berjalan)');
   });
 
   test('Replace menimpa data lama di HP tujuan', () async {
@@ -143,9 +201,13 @@ void main() {
     // B memulihkan dulu (punya produk yang sama), lalu A membuat penjualan baru.
     await b.backup.restore(await b.backup.parse(fileA), RestoreMode.replace);
     final kaosId = (await a.db.select(a.db.products).get()).single.id;
-    await a.trx.createTransaction(TrxInput(
-        type: 'sale', trxDate: DateTime(2026, 11, 23),
-        items: [TrxItemInput(productId: kaosId, name: 'Kaos', qty: 2, price: 50000)]));
+    await a.trx.createTransaction(
+      TrxInput(
+        type: 'sale',
+        trxDate: DateTime(2026, 11, 23),
+        items: [TrxItemInput(productId: kaosId, name: 'Kaos', qty: 2, price: 50000)],
+      ),
+    );
     await b.produk.save(ProductsCompanion.insert(name: 'Hanya di B'));
     a.clock = DateTime(2026, 11, 23, 9);
     final fileA2 = await a.backup.createBackup();
@@ -184,8 +246,10 @@ void main() {
     await b.produk.save(ProductsCompanion.insert(name: 'Aman'));
     Future<void> expectReject(String content, String expected) async {
       final f = File('${tmp.path}/x.json')..writeAsStringSync(content);
-      await expectLater(b.backup.parse(f),
-          throwsA(isA<BackupFormatException>().having((e) => e.message, 'message', contains(expected))));
+      await expectLater(
+        b.backup.parse(f),
+        throwsA(isA<BackupFormatException>().having((e) => e.message, 'message', contains(expected))),
+      );
     }
 
     await expectReject('bukan json', 'JSON');
@@ -194,12 +258,22 @@ void main() {
     await expectReject('{"format":"usahakonten-backup","schema_version":1,"tables":{"hacker":[]}}', 'tidak dikenal');
 
     // Referensi rusak → rollback total.
-    final broken = File('${tmp.path}/broken.json')..writeAsStringSync(jsonEncode({
-          'format': 'usahakonten-backup', 'schema_version': 1,
-          'tables': {'transaction_items': [{'id': 'x', 'transaction_id': 'tidak-ada', 'name': 'X', 'qty': 1, 'price': 1}]},
-        }));
-    await expectLater(b.backup.restore(await b.backup.parse(broken), RestoreMode.replace),
-        throwsA(isA<BackupFormatException>()));
+    final broken = File('${tmp.path}/broken.json')
+      ..writeAsStringSync(
+        jsonEncode({
+          'format': 'usahakonten-backup',
+          'schema_version': 1,
+          'tables': {
+            'transaction_items': [
+              {'id': 'x', 'transaction_id': 'tidak-ada', 'name': 'X', 'qty': 1, 'price': 1},
+            ],
+          },
+        }),
+      );
+    await expectLater(
+      b.backup.restore(await b.backup.parse(broken), RestoreMode.replace),
+      throwsA(isA<BackupFormatException>()),
+    );
     expect((await b.db.select(b.db.products).get()).single.name, 'Aman');
   });
 
@@ -224,7 +298,12 @@ void main() {
       expect(BackupService.safeAttachmentPath(bad), isNull, reason: bad);
     }
     final archive = Archive()
-      ..addFile(ArchiveFile.string('data.json', jsonEncode({'format': 'usahakonten-backup', 'schema_version': 1, 'tables': {}})))
+      ..addFile(
+        ArchiveFile.string(
+          'data.json',
+          jsonEncode({'format': 'usahakonten-backup', 'schema_version': 1, 'tables': {}}),
+        ),
+      )
       ..addFile(ArchiveFile.bytes('attachments/../../evil.sh', [1]));
     final f = File('${tmp.path}/evil.zip')..writeAsBytesSync(ZipEncoder().encodeBytes(archive));
     await expectLater(b.backup.parse(f), throwsA(isA<BackupFormatException>()));

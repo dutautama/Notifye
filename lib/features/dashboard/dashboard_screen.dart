@@ -1,3 +1,5 @@
+import '../../core/routes.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,12 +33,12 @@ class DashboardScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Laporan',
             icon: const Icon(Icons.bar_chart_outlined),
-            onPressed: () => context.push('/laporan'),
+            onPressed: () => context.push(Routes.laporan),
           ),
           IconButton(
             tooltip: 'Pengaturan',
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push('/pengaturan'),
+            onPressed: () => context.push(Routes.pengaturan),
           ),
           IconButton(
             tooltip: 'Muat ulang',
@@ -189,18 +191,26 @@ class _DashboardBody extends StatelessWidget {
           ),
           child: s.recentNotes.isEmpty
               ? const EmptyHint('Belum ada catatan.')
-              : Column(children: [
-                  for (final n in s.recentNotes)
-                    ListTile(
-                      dense: true,
-                      leading: Icon(n.isPinned ? Icons.push_pin : Icons.notes, size: 20),
-                      title: Text(n.title.trim().isEmpty ? '(tanpa judul)' : n.title,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(MarkdownText.preview(n.body, maxChars: 80),
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
-                      onTap: () => context.push('/catatan/${n.id}'),
-                    ),
-                ]),
+              : Column(
+                  children: [
+                    for (final n in s.recentNotes)
+                      ListTile(
+                        dense: true,
+                        leading: Icon(n.isPinned ? Icons.push_pin : Icons.notes, size: 20),
+                        title: Text(
+                          n.title.trim().isEmpty ? '(tanpa judul)' : n.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          MarkdownText.preview(n.body, maxChars: 80),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onTap: () => context.push('/catatan/${n.id}'),
+                      ),
+                  ],
+                ),
         ),
         const SizedBox(height: 12),
         SectionCard(

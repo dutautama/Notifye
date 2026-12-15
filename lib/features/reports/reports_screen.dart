@@ -178,8 +178,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(Fmt.rupiah(i.profit), style: const TextStyle(fontWeight: FontWeight.w600)),
-                                      Text('margin ${i.marginPercent.toStringAsFixed(0)}%',
-                                          style: Theme.of(context).textTheme.bodySmall),
+                                      Text(
+                                        'margin ${i.marginPercent.toStringAsFixed(0)}%',
+                                        style: Theme.of(context).textTheme.bodySmall,
+                                      ),
                                     ],
                                   ),
                                 ),

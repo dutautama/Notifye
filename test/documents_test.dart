@@ -19,19 +19,29 @@ void main() {
 
   Future<InvoiceData> sampleInvoice(AppDatabase db) async {
     final inv = InvoiceRepository(db);
-    await inv.updateProfile(const BusinessProfileCompanion(
-        name: Value('Toko Maju Jaya'), address: Value('Jl. Merdeka 1, Bandung'),
-        phone: Value('0812-1111-2222'), bankInfo: Value('BCA 123 a.n. Maju'),
-        invoiceFooter: Value('Terima kasih!')));
+    await inv.updateProfile(
+      const BusinessProfileCompanion(
+        name: Value('Toko Maju Jaya'),
+        address: Value('Jl. Merdeka 1, Bandung'),
+        phone: Value('0812-1111-2222'),
+        bankInfo: Value('BCA 123 a.n. Maju'),
+        invoiceFooter: Value('Terima kasih!'),
+      ),
+    );
     final c = await db.into(db.customers).insertReturning(CustomersCompanion.insert(name: 'Budi Santoso'));
-    final t = await TransaksiRepository(db, inv).createTransaction(TrxInput(
-      type: 'sale', customerId: c.id, discount: 10000, dueDate: DateTime(2026, 12, 1),
-      initialPayment: 100000,
-      items: const [
-        TrxItemInput(name: 'Desain logo premium dengan 3 revisi', qty: 1, price: 750000),
-        TrxItemInput(name: 'Kaos', qty: 2.5, price: 85000),
-      ],
-    ));
+    final t = await TransaksiRepository(db, inv).createTransaction(
+      TrxInput(
+        type: 'sale',
+        customerId: c.id,
+        discount: 10000,
+        dueDate: DateTime(2026, 12, 1),
+        initialPayment: 100000,
+        items: const [
+          TrxItemInput(name: 'Desain logo premium dengan 3 revisi', qty: 1, price: 750000),
+          TrxItemInput(name: 'Kaos', qty: 2.5, price: 85000),
+        ],
+      ),
+    );
     return (await inv.getInvoiceData(t.id))!;
   }
 
@@ -79,10 +89,15 @@ void main() {
         ['Produk', 'Stok'],
         ['Kaos', 7],
       ]),
-      XlsxSheet('Penjualan', [['x']]),
+      XlsxSheet('Penjualan', [
+        ['x'],
+      ]),
     ]);
     final zip = ZipDecoder().decodeBytes(bytes);
-    expect(zip.files.map((f) => f.name), containsAll(['[Content_Types].xml', 'xl/workbook.xml', 'xl/worksheets/sheet3.xml']));
+    expect(
+      zip.files.map((f) => f.name),
+      containsAll(['[Content_Types].xml', 'xl/workbook.xml', 'xl/worksheets/sheet3.xml']),
+    );
     final out = Platform.environment['UK_DOC_OUT'];
     if (out != null) File('$out/laporan.xlsx').writeAsBytesSync(bytes);
   });

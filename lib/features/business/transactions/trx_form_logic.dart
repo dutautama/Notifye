@@ -51,7 +51,8 @@ DraftTotals computeDraftTotals(List<DraftItem> items, {double discount = 0, doub
 void addOrMergeItem(List<DraftItem> items, DraftItem item) {
   if (item.productId != null) {
     final i = items.indexWhere(
-        (e) => e.productId == item.productId && e.price == item.price && e.unitCost == item.unitCost);
+      (e) => e.productId == item.productId && e.price == item.price && e.unitCost == item.unitCost,
+    );
     if (i >= 0) {
       items[i].qty += item.qty;
       return;

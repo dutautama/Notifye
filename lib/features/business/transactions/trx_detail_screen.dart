@@ -284,10 +284,7 @@ class _TrxDetailScreenState extends ConsumerState<TrxDetailScreen> {
                     if (t.tax > 0) _line('Pajak', Fmt.rupiah(t.tax)),
                     _line('Total', Fmt.rupiah(t.total), bold: true),
                     _line('Dibayar', Fmt.rupiah(t.paidAmount)),
-                  if (t.type == 'sale') ...[
-                    const Divider(),
-                    _profitLine(context, d),
-                  ],
+                    if (t.type == 'sale') ...[const Divider(), _profitLine(context, d)],
                     const SizedBox(height: 8),
                   ],
                 ),
@@ -344,20 +341,32 @@ class _TrxDetailScreenState extends ConsumerState<TrxDetailScreen> {
     final color = profit < 0 ? Theme.of(context).colorScheme.error : Colors.green.shade700;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          const Expanded(child: Text('Modal')),
-          Text(Fmt.rupiah(cost)),
-        ]),
-        Text('Laba transaksi ini', style: TextStyle(color: color, fontWeight: FontWeight.bold)),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text('${Fmt.rupiah(profit)} (margin ${pct.toStringAsFixed(0)}%)',
-              style: TextStyle(color: color, fontWeight: FontWeight.bold)),
-        ),
-        Text('Hanya terlihat di aplikasi, tidak dicetak di invoice/struk.',
-            style: Theme.of(context).textTheme.bodySmall),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: Text('Modal')),
+              Text(Fmt.rupiah(cost)),
+            ],
+          ),
+          Text(
+            'Laba transaksi ini',
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              '${Fmt.rupiah(profit)} (margin ${pct.toStringAsFixed(0)}%)',
+              style: TextStyle(color: color, fontWeight: FontWeight.bold),
+            ),
+          ),
+          Text(
+            'Hanya terlihat di aplikasi, tidak dicetak di invoice/struk.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 

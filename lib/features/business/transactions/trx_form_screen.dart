@@ -63,7 +63,14 @@ class _TrxFormScreenState extends ConsumerState<TrxFormScreen> {
     if (p == null || !mounted) return;
     final price = _isSale ? p.sellPrice : p.buyPrice;
     final item = await _editItemDialog(
-      DraftItem(productId: p.id, name: p.name, qty: 1, price: price, unit: p.unit, unitCost: _isSale ? p.buyPrice : price),
+      DraftItem(
+        productId: p.id,
+        name: p.name,
+        qty: 1,
+        price: price,
+        unit: p.unit,
+        unitCost: _isSale ? p.buyPrice : price,
+      ),
       stockInfo: p.trackStock ? 'Stok: ${Fmt.number(p.stock)} ${p.unit}' : null,
     );
     if (item != null) setState(() => addOrMergeItem(_items, item));

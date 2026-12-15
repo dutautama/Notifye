@@ -12,9 +12,14 @@ void main() {
   group('markdown', () {
     test('wrap tebal dengan & tanpa seleksi', () {
       final v = MarkdownText.wrap(
-          const TextEditingValue(text: 'halo dunia', selection: TextSelection(baseOffset: 5, extentOffset: 10)), '**');
+        const TextEditingValue(text: 'halo dunia', selection: TextSelection(baseOffset: 5, extentOffset: 10)),
+        '**',
+      );
       expect(v.text, 'halo **dunia**');
-      final e = MarkdownText.wrap(const TextEditingValue(text: 'ab', selection: TextSelection.collapsed(offset: 1)), '_');
+      final e = MarkdownText.wrap(
+        const TextEditingValue(text: 'ab', selection: TextSelection.collapsed(offset: 1)),
+        '_',
+      );
       expect(e.text, 'a__b');
       expect(e.selection.baseOffset, 2);
     });
@@ -23,10 +28,15 @@ void main() {
       const v = TextEditingValue(text: 'satu\ndua\ntiga', selection: TextSelection(baseOffset: 0, extentOffset: 8));
       final on = MarkdownText.togglePrefix(v, '- [ ] ');
       expect(on.text, '- [ ] satu\n- [ ] dua\ntiga');
-      final off = MarkdownText.togglePrefix(on.copyWith(selection: const TextSelection(baseOffset: 0, extentOffset: 18)), '- [ ] ');
+      final off = MarkdownText.togglePrefix(
+        on.copyWith(selection: const TextSelection(baseOffset: 0, extentOffset: 18)),
+        '- [ ] ',
+      );
       expect(off.text, 'satu\ndua\ntiga');
       final bullet = MarkdownText.togglePrefix(
-          const TextEditingValue(text: '- [x] beli', selection: TextSelection.collapsed(offset: 3)), '- ');
+        const TextEditingValue(text: '- [x] beli', selection: TextSelection.collapsed(offset: 3)),
+        '- ',
+      );
       expect(bullet.text, '- beli', reason: 'awalan daftar lain diganti, bukan ditumpuk');
     });
 
@@ -114,7 +124,9 @@ void main() {
       expect((await repo.watchNotesFor(LinkType.product, p.id).first).single.id, n);
       final resolved = await repo.resolveLinks(await repo.watchLinks(n).first);
       expect(resolved.map((e) => e.title).toSet(), {'Kaos', 'Budi'});
-      await (db.update(db.customers)..where((x) => x.id.equals(c.id))).write(CustomersCompanion(deletedAt: Value(DateTime.now())));
+      await (db.update(
+        db.customers,
+      )..where((x) => x.id.equals(c.id))).write(CustomersCompanion(deletedAt: Value(DateTime.now())));
       final after = await repo.resolveLinks(await repo.watchLinks(n).first);
       expect(after.firstWhere((e) => e.type == LinkType.customer).missing, isTrue);
       expect(() => repo.link(n, 'hacker', 'x'), throwsArgumentError);

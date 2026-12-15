@@ -1,3 +1,5 @@
+import '../../core/routes.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,21 +25,21 @@ class SettingsScreen extends ConsumerWidget {
             title: const Text('Profil Usaha'),
             subtitle: const Text('Nama, logo, alamat, info pembayaran di invoice'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/profil-usaha'),
+            onTap: () => context.push(Routes.profilUsaha),
           ),
           ListTile(
             leading: const Icon(Icons.print),
             title: const Text('Printer Bluetooth'),
             subtitle: const Text('Printer struk thermal 58/80 mm'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/printer'),
+            onTap: () => context.push(Routes.printer),
           ),
           ListTile(
             leading: const Icon(Icons.qr_code_2),
             title: const Text('Tanda tangan invoice (QR)'),
             subtitle: const Text('QR tanda tangan digital & verifikasi invoice'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/tanda-tangan'),
+            onTap: () => context.push(Routes.tandaTangan),
           ),
           const _Header('Data'),
           ListTile(
@@ -45,14 +47,14 @@ class SettingsScreen extends ConsumerWidget {
             title: const Text('Backup & Restore'),
             subtitle: const Text('Simpan ke Drive, pindah HP, backup otomatis mingguan'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/backup'),
+            onTap: () => context.push(Routes.backup),
           ),
           const _Header('Keamanan'),
           ListTile(
             leading: const Icon(Icons.pin_outlined),
             title: const Text('Ubah PIN'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/ubah-pin'),
+            onTap: () => context.push(Routes.ubahPin),
           ),
           ListTile(
             leading: const Icon(Icons.lock_outline),

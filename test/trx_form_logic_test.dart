@@ -4,10 +4,7 @@ import 'package:usahakonten/widgets/form_fields.dart';
 
 void main() {
   test('total: subtotal - diskon + pajak (dibulatkan rupiah)', () {
-    final items = [
-      DraftItem(name: 'A', qty: 2, price: 50000),
-      DraftItem(name: 'B', qty: 1.5, price: 10000),
-    ];
+    final items = [DraftItem(name: 'A', qty: 2, price: 50000), DraftItem(name: 'B', qty: 1.5, price: 10000)];
     final t = computeDraftTotals(items, discount: 5000, taxPercent: 11);
     expect(t.subtotal, 115000);
     expect(t.tax, 12100); // 11% x 110.000

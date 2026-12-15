@@ -13,10 +13,11 @@ void main() {
     final expected = Hmac(sha256, utf8.encode('passwd')).convert([...utf8.encode('salt'), 0, 0, 0, 1]).bytes;
     expect(PinHasher.pbkdf2('passwd', utf8.encode('salt'), iterations: 1), expected);
     // Vektor resmi RFC 7914 §11: PBKDF2-HMAC-SHA256("passwd","salt",1) diawali 55ac046e56e3089f
-    final hex = PinHasher.pbkdf2('passwd', utf8.encode('salt'), iterations: 1)
-        .take(8)
-        .map((b) => b.toRadixString(16).padLeft(2, '0'))
-        .join();
+    final hex = PinHasher.pbkdf2(
+      'passwd',
+      utf8.encode('salt'),
+      iterations: 1,
+    ).take(8).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
     expect(hex, '55ac046e56e3089f');
   });
 

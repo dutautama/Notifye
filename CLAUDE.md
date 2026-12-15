@@ -163,6 +163,12 @@ Ide lanjutan (belum diminta): enkripsi database (SQLCipher), backup terenkripsi 
 - Folder lampiran: `AppResetService.attachmentsDir()` (`<documents>/attachments`).
 
 ## Catatan Pelajaran
+- NAVIGASI (bug v1.5.0 → fix v1.5.1): push rute tab (StatefulShellRoute) dari rute DI LUAR kerangka menggandakan
+  kerangka → assert "!keyReservation.contains(key)" / layar kosong di rilis. Semua layar setelah PIN kini di dalam
+  kerangka; alamat di `lib/core/routes.dart` (Pengaturan = `/beranda/pengaturan/...`, Laporan & Verifikasi =
+  `/usaha/...`). Hanya gerbang PIN di luar kerangka. Push lintas tab & ke tab sama aman.
+  Regresi: `test/navigation_test.dart` (tiap skenario aplikasi baru). Tambah skenario saat membuat layar baru.
+- Test jangan bergantung tanggal hari ini (nomor INV-YYYYMM): pakai `trxDate` eksplisit atau hitung periode berjalan.
 - LABA (v1.5.0, skema v3): `transaction_items.unit_cost` = snapshot harga modal saat transaksi (`_unitCostFor`).
   Laba = (subtotal − diskon) − Σ(qty × unit_cost), pajak bukan laba (`marginOf`). Beranda/Laporan menampilkan LABA
   sebagai angka utama, omzet sekunder. Invoice/struk/QR TIDAK BOLEH memuat modal/laba.
@@ -175,8 +181,8 @@ Ide lanjutan (belum diminta): enkripsi database (SQLCipher), backup terenkripsi 
   Plugin baru bisa menaikkan syarat compileSdk: baca log `checkReleaseAarMetadata` bila build APK gagal.
 - Workflow: IPA hanya ditambahkan ke Release lewat job `ios-release` (needs build+ios) — mencegah Release
   berisi IPA saja saat APK gagal (pernah terjadi di build-17).
-- Navigasi (v1.2.0): Beranda · Usaha · Konten · Catatan · Koleksi. Pengaturan = `/pengaturan` (ikon ⚙ Beranda & kotak di
-  Usaha), Laporan = `/laporan` (ikon Beranda & kotak di Usaha).
+- Navigasi: Beranda · Usaha · Konten · Catatan · Koleksi. Pengaturan = `Routes.pengaturan` (ikon ⚙ Beranda & kotak di
+  Usaha), Laporan = `Routes.laporan` (ikon Beranda & kotak di Usaha).
 - Share sheet Android: `receive_sharing_intent` + intent-filter SEND text/plain + `launchMode="singleTask"`.
   `ShareIntentListener` (di `MaterialApp.router builder`) menahan share sampai PIN terbuka. Di test widget WAJIB
   override `shareIntentEnabledProvider` → false (EventChannel tak ada → error lewat FlutterError, bukan onError).

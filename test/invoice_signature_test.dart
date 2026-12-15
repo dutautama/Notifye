@@ -37,19 +37,32 @@ void main() {
   Future<InvoiceData> invoice({String party = 'Budi Santoso'}) async {
     await inv.updateProfile(const BusinessProfileCompanion(name: Value('Toko Maju Jaya')));
     final c = await db.into(db.customers).insertReturning(CustomersCompanion.insert(name: party));
-    final t = await TransaksiRepository(db, inv).createTransaction(TrxInput(
-        type: 'sale', customerId: c.id, trxDate: DateTime(2026, 11, 22), initialPayment: 200000,
-        items: const [TrxItemInput(name: 'Desain logo', qty: 1, price: 640000)]));
+    final t = await TransaksiRepository(db, inv).createTransaction(
+      TrxInput(
+        type: 'sale',
+        customerId: c.id,
+        trxDate: DateTime(2026, 11, 22),
+        initialPayment: 200000,
+        items: const [TrxItemInput(name: 'Desain logo', qty: 1, price: 640000)],
+      ),
+    );
     return (await inv.getInvoiceData(t.id))!;
   }
 
   test('Ed25519 sesuai vektor uji resmi RFC 8032 (test 1)', () async {
-    final kp = await Ed25519().newKeyPairFromSeed(_hex('9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60'));
+    final kp = await Ed25519().newKeyPairFromSeed(
+      _hex('9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60'),
+    );
     final pub = await kp.extractPublicKey();
     expect(pub.bytes, _hex('d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a'));
     final sig = await Ed25519().sign(const [], keyPair: kp);
-    expect(sig.bytes, _hex('e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155'
-        '5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b'));
+    expect(
+      sig.bytes,
+      _hex(
+        'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155'
+        '5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b',
+      ),
+    );
   });
 
   test('tanda tangan → QR → verifikasi ASLI; isi QR terbaca manusia', () async {
@@ -66,8 +79,14 @@ void main() {
 
   test('angka diubah, tanda tangan dirusak, kunci lain, QR lain', () async {
     final text = (await signer.sign(await invoice())).encode();
-    expect((await signer.verify(text.replaceFirst('Total: Rp640000', 'Total: Rp64000'))).$1, VerifyResult.invalidSignature);
-    expect((await signer.verify(text.replaceFirst('Status: SEBAGIAN', 'Status: LUNAS'))).$1, VerifyResult.invalidSignature);
+    expect(
+      (await signer.verify(text.replaceFirst('Total: Rp640000', 'Total: Rp64000'))).$1,
+      VerifyResult.invalidSignature,
+    );
+    expect(
+      (await signer.verify(text.replaceFirst('Status: SEBAGIAN', 'Status: LUNAS'))).$1,
+      VerifyResult.invalidSignature,
+    );
     final sigLine = text.split('\n').last;
     final broken = text.replaceFirst(sigLine, 'Sig: ${sigLine.substring(5, 20)}');
     expect((await signer.verify(broken)).$1, VerifyResult.invalidSignature);

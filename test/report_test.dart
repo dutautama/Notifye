@@ -23,25 +23,68 @@ void main() {
     final trx = TransaksiRepository(db, inv);
     final produk = ProdukRepository(db);
     final konten = KontenRepository(db);
-    final kaos = await produk.save(ProductsCompanion.insert(
-        name: 'Kaos', trackStock: const Value(true), stock: const Value(10), minStock: const Value(9),
-        buyPrice: const Value(30000)));
+    final kaos = await produk.save(
+      ProductsCompanion.insert(
+        name: 'Kaos',
+        trackStock: const Value(true),
+        stock: const Value(10),
+        minStock: const Value(9),
+        buyPrice: const Value(30000),
+      ),
+    );
 
-    await trx.createTransaction(TrxInput(type: 'sale', trxDate: DateTime(2026, 11, 5), initialPayment: 100000,
-        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 2, price: 75000)]));
-    final batal = await trx.createTransaction(TrxInput(type: 'sale', trxDate: DateTime(2026, 11, 6),
-        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 1, price: 75000)]));
+    await trx.createTransaction(
+      TrxInput(
+        type: 'sale',
+        trxDate: DateTime(2026, 11, 5),
+        initialPayment: 100000,
+        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 2, price: 75000)],
+      ),
+    );
+    final batal = await trx.createTransaction(
+      TrxInput(
+        type: 'sale',
+        trxDate: DateTime(2026, 11, 6),
+        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 1, price: 75000)],
+      ),
+    );
     await trx.softDelete(batal.id);
-    await trx.createTransaction(TrxInput(type: 'sale', trxDate: DateTime(2026, 10, 30),
-        items: const [TrxItemInput(name: 'Di luar periode', qty: 1, price: 999)]));
-    await trx.createTransaction(TrxInput(type: 'purchase', trxDate: DateTime(2026, 11, 7),
-        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 5, price: 30000)]));
+    await trx.createTransaction(
+      TrxInput(
+        type: 'sale',
+        trxDate: DateTime(2026, 10, 30),
+        items: const [TrxItemInput(name: 'Di luar periode', qty: 1, price: 999)],
+      ),
+    );
+    await trx.createTransaction(
+      TrxInput(
+        type: 'purchase',
+        trxDate: DateTime(2026, 11, 7),
+        items: [TrxItemInput(productId: kaos, name: 'Kaos', qty: 5, price: 30000)],
+      ),
+    );
     final idea = await konten.saveIdea(ContentIdeasCompanion.insert(title: 'Video tips'));
-    await db.into(db.contentPublications).insert(ContentPublicationsCompanion.insert(
-        ideaId: idea, platform: 'tiktok', publishedAt: Value(DateTime(2026, 11, 10)),
-        reach: const Value(2000), likes: const Value(150), comments: const Value(30), leads: const Value(4)));
+    await db
+        .into(db.contentPublications)
+        .insert(
+          ContentPublicationsCompanion.insert(
+            ideaId: idea,
+            platform: 'tiktok',
+            publishedAt: Value(DateTime(2026, 11, 10)),
+            reach: const Value(2000),
+            likes: const Value(150),
+            comments: const Value(30),
+            leads: const Value(4),
+          ),
+        );
 
-    final svc = ReportService(transaksi: trx, produk: produk, hutang: HutangRepository(db), konten: konten, invoice: inv);
+    final svc = ReportService(
+      transaksi: trx,
+      produk: produk,
+      hutang: HutangRepository(db),
+      konten: konten,
+      invoice: inv,
+    );
     final d = await svc.load(DateTime(2026, 11, 1), DateTime(2026, 11, 30));
     expect(d.sales.length, 1);
     expect(d.omzet, 150000);

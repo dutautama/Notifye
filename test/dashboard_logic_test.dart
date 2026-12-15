@@ -6,24 +6,25 @@ import 'package:usahakonten/services/dashboard_service.dart';
 import 'package:usahakonten/services/whatsapp_service.dart';
 
 DebtRow debt(String kind, double remaining, DateTime? due) => DebtRow(
-      transactionId: '$kind$remaining',
-      kind: kind,
-      number: 'X',
-      trxDate: DateTime(2026, 11, 1),
-      dueDate: due,
-      total: remaining,
-      paidAmount: 0,
-      partyName: 'A',
-      partyPhone: null,
-      partyId: null,
-    );
+  transactionId: '$kind$remaining',
+  kind: kind,
+  number: 'X',
+  trxDate: DateTime(2026, 11, 1),
+  dueDate: due,
+  total: remaining,
+  paidAmount: 0,
+  partyName: 'A',
+  partyPhone: null,
+  partyId: null,
+);
 
 void main() {
   test('deret 7 hari mengisi hari kosong dengan 0', () {
-    final s = buildDailySeries([
-      DailySalesRow(DateTime(2026, 11, 20), 150000, 2),
-      DailySalesRow(DateTime(2026, 11, 22), 50000.5, 1),
-    ], from: DateTime(2026, 11, 16), to: DateTime(2026, 11, 22));
+    final s = buildDailySeries(
+      [DailySalesRow(DateTime(2026, 11, 20), 150000, 2), DailySalesRow(DateTime(2026, 11, 22), 50000.5, 1)],
+      from: DateTime(2026, 11, 16),
+      to: DateTime(2026, 11, 22),
+    );
     expect(s.length, 7);
     expect(s.first.omzet, 0);
     expect(s[4].omzet, 150000);

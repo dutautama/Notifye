@@ -66,19 +66,29 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/buat-pin', builder: (_, _) => const SetupPinScreen()),
       GoRoute(path: '/kunci', builder: (_, _) => const LockScreen()),
-      GoRoute(path: '/ubah-pin', builder: (_, _) => const ChangePinScreen()),
-      GoRoute(path: '/backup', builder: (_, _) => const BackupScreen()),
-      GoRoute(path: '/profil-usaha', builder: (_, _) => const BusinessProfileScreen()),
-      GoRoute(path: '/printer', builder: (_, _) => const PrinterScreen()),
-      GoRoute(path: '/laporan', builder: (_, _) => const ReportsScreen()),
-      GoRoute(path: '/pengaturan', builder: (_, _) => const SettingsScreen()),
-      GoRoute(path: '/tanda-tangan', builder: (_, _) => const InvoiceSignatureScreen()),
-      GoRoute(path: '/verifikasi-invoice', builder: (_, _) => const InvoiceVerifyScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: '/beranda', builder: (_, _) => const DashboardScreen())],
+            routes: [
+              GoRoute(
+                path: '/beranda',
+                builder: (_, _) => const DashboardScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'pengaturan',
+                    builder: (_, _) => const SettingsScreen(),
+                    routes: [
+                      GoRoute(path: 'backup', builder: (_, _) => const BackupScreen()),
+                      GoRoute(path: 'profil-usaha', builder: (_, _) => const BusinessProfileScreen()),
+                      GoRoute(path: 'printer', builder: (_, _) => const PrinterScreen()),
+                      GoRoute(path: 'tanda-tangan', builder: (_, _) => const InvoiceSignatureScreen()),
+                      GoRoute(path: 'ubah-pin', builder: (_, _) => const ChangePinScreen()),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [
@@ -137,6 +147,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ],
                   ),
                   GoRoute(path: 'hutang-piutang', builder: (_, _) => const DebtListScreen()),
+                  GoRoute(path: 'laporan', builder: (_, _) => const ReportsScreen()),
+                  GoRoute(path: 'verifikasi-invoice', builder: (_, _) => const InvoiceVerifyScreen()),
                 ],
               ),
             ],
@@ -178,7 +190,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       linkId: st.uri.queryParameters['id'],
                     ),
                   ),
-                  GoRoute(path: ':id', builder: (_, st) => NoteEditorScreen(noteId: st.pathParameters['id'])),
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, st) => NoteEditorScreen(noteId: st.pathParameters['id']),
+                  ),
                 ],
               ),
             ],
@@ -189,12 +204,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/koleksi',
                 builder: (_, _) => const CollectionScreen(),
                 routes: [
-                  GoRoute(path: 'baru', builder: (_, st) => ItemFormScreen(draft: st.extra as SharedItemDraft?)),
+                  GoRoute(
+                    path: 'baru',
+                    builder: (_, st) => ItemFormScreen(draft: st.extra as SharedItemDraft?),
+                  ),
                   GoRoute(
                     path: ':id',
                     builder: (_, st) => ItemDetailScreen(itemId: st.pathParameters['id']!),
                     routes: [
-                      GoRoute(path: 'ubah', builder: (_, st) => ItemFormScreen(itemId: st.pathParameters['id'])),
+                      GoRoute(
+                        path: 'ubah',
+                        builder: (_, st) => ItemFormScreen(itemId: st.pathParameters['id']),
+                      ),
                     ],
                   ),
                 ],

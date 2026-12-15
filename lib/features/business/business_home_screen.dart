@@ -1,3 +1,5 @@
+import '../../core/routes.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,10 +121,10 @@ class BusinessHomeScreen extends ConsumerWidget {
               action(Icons.people_outline, 'Pelanggan', '/usaha/pelanggan'),
               action(Icons.local_shipping_outlined, 'Supplier', '/usaha/supplier'),
               action(Icons.category_outlined, 'Kategori', '/usaha/kategori'),
-              action(Icons.bar_chart_outlined, 'Laporan', '/laporan'),
-              action(Icons.verified_outlined, 'Verifikasi invoice', '/verifikasi-invoice'),
+              action(Icons.bar_chart_outlined, 'Laporan', Routes.laporan),
+              action(Icons.verified_outlined, 'Verifikasi invoice', Routes.verifikasiInvoice),
               action(Icons.sticky_note_2_outlined, 'Catatan', '/catatan'),
-              action(Icons.settings_outlined, 'Pengaturan', '/pengaturan'),
+              action(Icons.settings_outlined, 'Pengaturan', Routes.pengaturan),
             ],
           ),
         ],
