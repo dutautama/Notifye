@@ -163,6 +163,8 @@ Ide lanjutan (belum diminta): enkripsi database (SQLCipher), backup terenkripsi 
 - Folder lampiran: `AppResetService.attachmentsDir()` (`<documents>/attachments`).
 
 ## Catatan Pelajaran
+- CI: Maven Central/Gradle Portal bisa membalas HTTP 429 (Too Many Requests) → langkah build APK otomatis
+  diulang hingga 3x dengan jeda. Bila build gagal, cek log dulu: gangguan jaringan ≠ bug kode.
 - NAVIGASI (bug v1.5.0 → fix v1.5.1): push rute tab (StatefulShellRoute) dari rute DI LUAR kerangka menggandakan
   kerangka → assert "!keyReservation.contains(key)" / layar kosong di rilis. Semua layar setelah PIN kini di dalam
   kerangka; alamat di `lib/core/routes.dart` (Pengaturan = `/beranda/pengaturan/...`, Laporan & Verifikasi =

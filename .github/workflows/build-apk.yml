@@ -70,9 +70,20 @@ jobs:
       - name: Build APK rilis
         run: |
           VERSION_NAME=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          flutter build apk --release \
-            --build-number=${{ github.run_number }} \
-            --dart-define=APP_VERSION="$VERSION_NAME (build ${{ github.run_number }})"
+          # Coba ulang bila repositori Maven/Gradle sedang membatasi (HTTP 429) atau putus sesaat.
+          for attempt in 1 2 3; do
+            if flutter build apk --release \
+                --build-number=${{ github.run_number }} \
+                --dart-define=APP_VERSION="$VERSION_NAME (build ${{ github.run_number }})"; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error title=Build APK gagal::Gagal 3 kali berturut-turut."
+              exit 1
+            fi
+            echo "::warning title=Build APK diulang::Percobaan $attempt gagal, ulang dalam $((attempt * 60)) detik."
+            sleep $((attempt * 60))
+          done
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk \
              "dist/UsahaKonten-v${VERSION_NAME}-build${{ github.run_number }}.apk"
